@@ -8,8 +8,8 @@
 
 ## 打开方式
 
+- [**在线打开交互可视化**](https://tristan-me.github.io/image-inference-architecture-visualization/)，使用支持 WebGL2 的浏览器即可。
 - **本地打开**：下载此文件夹，在支持 WebGL2 的现代浏览器中打开 `index.html`，无需安装软件或连接网络。
-- **GitHub Pages**：将本目录中的 `index.html` 和 `README.md` 放到仓库的发布目录，在仓库 Settings → Pages 中选择该分支和目录；部署后访问 Pages 显示的网址。
 
 ## 交互说明
 
