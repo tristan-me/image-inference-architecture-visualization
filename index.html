@@ -1168,12 +1168,24 @@ function NarrationControls({ state }) {
       onClick: () => narration.toggle(state),
       children: narration.enabled ? "配音已开启" : "配音已关闭",
     }),
+    _.jsx("button", {
+      className: "narration-toggle",
+      "data-narration-toggle": "",
+      "aria-label": "背景音乐",
+      "aria-pressed": narration.musicEnabled,
+      onClick: () => narration.toggleMusic(state),
+      children: narration.musicFailed ? "配乐重试" : narration.musicEnabled ? "配乐已开启" : "配乐已关闭",
+    }),
     _.jsxs("span", {
       className: "narration-time",
       children: [formatTime(narration.toElapsed(state, time)), " / ",
                  formatTime(narration.toElapsed(state, phaseLength))],
     }),
-    _.jsx("span", { className: "narration-status", role: "status", children: narration.status(state) }),
+    _.jsx("span", {
+      className: "narration-status",
+      role: "status",
+      children: [narration.status(state), narration.musicFailed && "背景音乐暂不可用"].filter(Boolean).join("。"),
+    }),
   ] });
 }
 function Tk(e,t,n=-1,o){function r(s){let i=0,l=0,a=[],c=[];function f(){c.length&&(a.push(_.jsx("p",{children:c},i++)),c=[],l=0)}for(let h=0;h<s.strings.length;h++){let u=s.strings[h];if(u.trim()){let d=u.split(`
@@ -1387,7 +1399,20 @@ c.markDirty()}};return n&&Gf(n.ctx.shaderManager),c}function Kk(e,t){let n=perfo
  * Font Awesome Free 6.7.2 by @fontawesome - https://fontawesome.com
  * License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License)
  * Copyright 2024 Fonticons, Inc.
- */const lP={prefix:"far",iconName:"circle-question",icon:[512,512,[62108,"question-circle"],"f059","M464 256A208 208 0 1 0 48 256a208 208 0 1 0 416 0zM0 256a256 256 0 1 1 512 0A256 256 0 1 1 0 256zm169.8-90.7c7.9-22.3 29.1-37.3 52.8-37.3l58.3 0c34.9 0 63.1 28.3 63.1 63.1c0 22.6-12.1 43.5-31.7 54.8L280 264.4c-.2 13-10.9 23.6-24 23.6c-13.3 0-24-10.7-24-24l0-13.5c0-8.6 4.6-16.5 12.1-20.8l44.3-25.4c4.7-2.7 7.6-7.7 7.6-13.1c0-8.4-6.8-15.1-15.1-15.1l-58.3 0c-3.4 0-6.4 2.1-7.5 5.3l-.4 1.2c-4.4 12.5-18.2 19-30.6 14.6s-19-18.2-14.6-30.6l.4-1.2zM224 352a32 32 0 1 1 64 0 32 32 0 1 1 -64 0z"]},aP=()=>{const[e,t]=Re.useState(!1);return _.jsxs(_.Fragment,{children:[_.jsx("button",{onClick:()=>t(!0),title:"操作与架构说明",className:"text-white/90 hover:text-white px-1.5 py-0.5 flex items-center gap-1.5 text-sm",children:_.jsx(Ws,{icon:lP})}),e&&_.jsx("div",{className:"fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4 font-sans",onClick:()=>t(!1),children:_.jsxs("div",{className:"bg-white text-slate-800 rounded-lg shadow-xl max-w-lg w-full p-5 space-y-3",onClick:n=>n.stopPropagation(),children:[_.jsx("div",{className:"text-lg font-bold text-slate-900",children:"MiniMax-H3-Image 三维可视化导览"}),_.jsx("p",{className:"text-sm leading-relaxed text-slate-600",children:"本站基于 WebGL2 三维体素与实时距离场字形引擎构建，完整呈现 MiniMax-H3-Image（33.1B）从多模态条件编码、三维卷积潜变量压缩、单流 50 层扩散 Transformer、6 步 PDD 专属头采样到 24 层 2D-ViT 解码的完整架构与数据流。"}),_.jsxs("div",{className:"bg-slate-50 rounded p-3 text-xs space-y-1.5 border border-slate-200",children:[_.jsxs("div",{children:[_.jsx("strong",{children:"左键按住拖拽"}),"：平移三维画布（与 bbycroft.net/llm 一致）"]}),_.jsxs("div",{children:[_.jsx("strong",{children:"Ctrl + 左键拖拽"}),"（或右键拖拽）：围绕当前视点三维旋转"]}),_.jsxs("div",{children:[_.jsx("strong",{children:"鼠标滚轮 / 触控板捏合"}),"：缩放（拉近自动显示格内实时数值）"]}),_.jsxs("div",{children:[_.jsx("strong",{children:"鼠标悬停任意张量格"}),"：实时追踪上游依赖格并弹出数学公式卡片"]}),_.jsxs("div",{children:[_.jsx("strong",{children:"空格键（Space）"}),"：播放 / 暂停 / 推进下一段讲解"]}),_.jsxs("div",{children:[_.jsx("strong",{children:"连播到结尾"}),"：从当前任意章节连续自动演完后续全部章节直至生成图像"]})]}),_.jsx("div",{className:"flex justify-end pt-1",children:_.jsx("button",{onClick:()=>t(!1),className:"px-4 py-1.5 rounded bg-blue-700 text-white text-sm hover:bg-blue-800",children:"知道了"})})]})})]})};f6.autoAddCss=!1;const cP=()=>{const e=()=>{const t=window.__H3_STATE__;t&&(t.currExampleId=-1,t.walkthrough.playThrough=!1,t.walkthrough.running=!1,t.walkthrough.phase=to[0],t.walkthrough.time=0,t.camera.desiredCamera={center:t.mainExample.camera.center.clone(),angle:t.mainExample.camera.angle.clone()},t.markDirty())};return _.jsxs("div",{className:"w-screen h-screen flex flex-col overflow-hidden font-serif text-[16px] text-slate-900",children:[_.jsx(m6,{title:"MiniMax-H3-Image Visualization",left:_.jsx(aP,{}),right:_.jsx("button",{onClick:e,className:"text-white/90 hover:text-white hover:underline font-serif text-base",children:"总览首页"})}),_.jsx("div",{className:"flex-1 min-h-0 relative flex flex-col",children:_.jsx(sP,{})})]})};lh.createRoot(document.getElementById("root")).render(_.jsx(cP,{}));
+ */const lP={prefix:"far",iconName:"circle-question",icon:[512,512,[62108,"question-circle"],"f059","M464 256A208 208 0 1 0 48 256a208 208 0 1 0 416 0zM0 256a256 256 0 1 1 512 0A256 256 0 1 1 0 256zm169.8-90.7c7.9-22.3 29.1-37.3 52.8-37.3l58.3 0c34.9 0 63.1 28.3 63.1 63.1c0 22.6-12.1 43.5-31.7 54.8L280 264.4c-.2 13-10.9 23.6-24 23.6c-13.3 0-24-10.7-24-24l0-13.5c0-8.6 4.6-16.5 12.1-20.8l44.3-25.4c4.7-2.7 7.6-7.7 7.6-13.1c0-8.4-6.8-15.1-15.1-15.1l-58.3 0c-3.4 0-6.4 2.1-7.5 5.3l-.4 1.2c-4.4 12.5-18.2 19-30.6 14.6s-19-18.2-14.6-30.6l.4-1.2zM224 352a32 32 0 1 1 64 0 32 32 0 1 1 -64 0z"]},aP=()=>{const[e,t]=Re.useState(!1);return _.jsxs(_.Fragment,{children:[_.jsx("button",{onClick:()=>t(!0),title:"操作与架构说明",className:"text-white/90 hover:text-white px-1.5 py-0.5 flex items-center gap-1.5 text-sm",children:_.jsx(Ws,{icon:lP})}),e&&_.jsx("div",{className:"fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4 font-sans",onClick:()=>t(!1),children:_.jsxs("div",{className:"bg-white text-slate-800 rounded-lg shadow-xl max-w-lg w-full p-5 space-y-3",onClick:n=>n.stopPropagation(),children:[_.jsx("div",{className:"text-lg font-bold text-slate-900",children:"MiniMax-H3-Image 三维可视化导览"}),_.jsx("p",{className:"text-sm leading-relaxed text-slate-600",children:"本站基于 WebGL2 三维体素与实时距离场字形引擎构建，完整呈现 MiniMax-H3-Image（33.1B）从多模态条件编码、三维卷积潜变量压缩、单流 50 层扩散 Transformer、6 步 PDD 专属头采样到 24 层 2D-ViT 解码的完整架构与数据流。"}),_.jsxs("div",{className:"bg-slate-50 rounded p-3 text-xs space-y-1.5 border border-slate-200",children:[_.jsxs("div",{children:[_.jsx("strong",{children:"左键按住拖拽"}),"：平移三维画布（与 bbycroft.net/llm 一致）"]}),_.jsxs("div",{children:[_.jsx("strong",{children:"Ctrl + 左键拖拽"}),"（或右键拖拽）：围绕当前视点三维旋转"]}),_.jsxs("div",{children:[_.jsx("strong",{children:"鼠标滚轮 / 触控板捏合"}),"：缩放（拉近自动显示格内实时数值）"]}),_.jsxs("div",{children:[_.jsx("strong",{children:"鼠标悬停任意张量格"}),"：实时追踪上游依赖格并弹出数学公式卡片"]}),_.jsxs("div",{children:[_.jsx("strong",{children:"空格键（Space）"}),"：播放 / 暂停 / 推进下一段讲解"]}),_.jsxs("div",{children:[_.jsx("strong",{children:"连播到结尾"}),"：从当前任意章节连续自动演完后续全部章节直至生成图像"]})]}),_.jsx("div",{className:"flex justify-end pt-1",children:_.jsx("button",{onClick:()=>t(!1),className:"px-4 py-1.5 rounded bg-blue-700 text-white text-sm hover:bg-blue-800",children:"知道了"})}),
+_.jsxs("p", { className: "mt-3 text-xs text-slate-600", children: [
+  "配乐《Ambiment》由 Kevin MacLeod 创作。",
+  _.jsx("a", {
+    href: "https://commons.wikimedia.org/wiki/File:Ambiment_(ISRC_USUAN1100630).mp3",
+    target: "_blank", rel: "noopener noreferrer", className: "underline", children: "原曲",
+  }),
+  "采用 ",
+  _.jsx("a", {
+    href: "https://creativecommons.org/licenses/by/3.0/",
+    target: "_blank", rel: "noopener noreferrer", className: "underline", children: "CC BY 3.0",
+  }),
+  " 许可。本站版本调整了长度和音量，并做了首尾淡化。",
+] })]})})]})};f6.autoAddCss=!1;const cP=()=>{const e=()=>{const t=window.__H3_STATE__;t&&(t.currExampleId=-1,t.walkthrough.playThrough=!1,t.walkthrough.running=!1,t.walkthrough.phase=to[0],t.walkthrough.time=0,t.camera.desiredCamera={center:t.mainExample.camera.center.clone(),angle:t.mainExample.camera.angle.clone()},t.markDirty())};return _.jsxs("div",{className:"w-screen h-screen flex flex-col overflow-hidden font-serif text-[16px] text-slate-900",children:[_.jsx(m6,{title:"MiniMax-H3-Image Visualization",left:_.jsx(aP,{}),right:_.jsx("button",{onClick:e,className:"text-white/90 hover:text-white hover:underline font-serif text-base",children:"总览首页"})}),_.jsx("div",{className:"flex-1 min-h-0 relative flex flex-col",children:_.jsx(sP,{})})]})};lh.createRoot(document.getElementById("root")).render(_.jsx(cP,{}));
 
 </script>
     <style>

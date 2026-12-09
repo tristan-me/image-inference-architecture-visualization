@@ -1,17 +1,34 @@
 (() => {
   const audio = new Audio();
   audio.preload = 'none';
+  const music = new Audio();
+  music.preload = 'none';
   const directory = new URL('./', document.currentScript.src);
-  const preferenceKey = 'h3-narration-enabled';
-  let enabled = true;
+  const narrationPreference = 'h3-narration-enabled';
+  const musicPreference = 'h3-music-enabled';
+  let enabled = readPreference(narrationPreference);
+  let musicEnabled = readPreference(musicPreference);
   let active = null;
   let failedTrack = null;
   let source = null;
+  let musicSource = null;
+  let musicPlayback = null;
+  let musicFailed = false;
 
-  try {
-    enabled = localStorage.getItem(preferenceKey) !== 'false';
-  } catch {
-    // A browser can block storage for a local file or in private mode.
+  function readPreference(key) {
+    try {
+      return localStorage.getItem(key) !== 'false';
+    } catch {
+      return true;
+    }
+  }
+
+  function savePreference(key, value) {
+    try {
+      localStorage.setItem(key, String(value));
+    } catch {
+      // The preference still applies for this page.
+    }
   }
 
   const tracks = new Map(Object.entries(window.H3NarrationTracks ?? {}).map(([id, track]) => {
@@ -25,10 +42,14 @@
     return [id, { id, duration: track.duration, points }];
   }));
 
-  function trackFor(state) {
-    const { phase } = state.walkthrough;
+  function trackFor(state, phase = state.walkthrough.phase) {
     return (!state.computed.mode.hasRef && tracks.get(`text-${phase}`))
       || tracks.get(`edit-${phase}`);
+  }
+
+  function isPlaying(state) {
+    const { running, speed } = state.walkthrough;
+    return running && speed === 1 && state.inWalkthrough && state.currExampleId === -1;
   }
 
   function interpolate(points, value, input) {
@@ -74,22 +95,20 @@
     session.state.markDirty();
   }
 
-  function sync(state, retry = false) {
+  function syncNarration(state, retry = false) {
     const track = trackFor(state);
-    const { running, speed, time } = state.walkthrough;
     if (retry && failedTrack === track) {
       failedTrack = null;
       source = null;
     }
-    if (!enabled || !track || failedTrack === track || !running || speed !== 1
-        || !state.inWalkthrough || state.currExampleId !== -1) {
+    if (!enabled || !track || failedTrack === track || !isPlaying(state)) {
       pause();
       return;
     }
     if (active?.track === track) return;
 
     pause();
-    const seekTo = toElapsed(state, time);
+    const seekTo = toElapsed(state, state.walkthrough.time);
     const session = { track, state, seekTo, lastPosition: seekTo, lastProgress: performance.now() };
     active = session;
     if (source !== track) {
@@ -118,12 +137,70 @@
     if (active && audio.error) fail(active);
   });
 
+  function pauseMusic() {
+    if (!musicPlayback) return;
+    musicPlayback = null;
+    music.pause();
+  }
+
+  function failMusic(playback) {
+    if (musicPlayback !== playback) return;
+    musicFailed = true;
+    pauseMusic();
+    playback.state.markDirty();
+  }
+
+  music.addEventListener('error', () => {
+    if (musicPlayback && music.error) failMusic(musicPlayback);
+  });
+
+  function syncMusic(state, retry) {
+    if (!musicEnabled || !isPlaying(state)) {
+      pauseMusic();
+      return;
+    }
+    const mode = state.computed.mode.hasRef ? 'edit' : 'text';
+    const needsSource = musicSource !== mode || (musicFailed && retry);
+    if (needsSource) {
+      pauseMusic();
+      musicSource = mode;
+      musicFailed = false;
+      music.src = new URL(`ambiment-${mode}.mp3`, directory).href;
+    }
+    if (musicFailed) return;
+
+    const { phase, time } = state.walkthrough;
+    // Music uses one clock across the whole guide, including chapter changes.
+    let position = toElapsed(state, time);
+    for (let chapter = 1; chapter < phase; chapter++) {
+      position += trackFor(state, chapter)?.duration ?? 0;
+    }
+    const drift = music.currentTime - position;
+    const narratorWaiting = active && (audio.seeking || audio.readyState < 3 || audio.paused);
+    if (!needsSource && !retry && narratorWaiting && drift > 0.8) {
+      pauseMusic();
+      return;
+    }
+    if (!musicPlayback || (!music.seeking && Math.abs(drift) > 0.8)) {
+      music.currentTime = position;
+    }
+    if (musicPlayback) return;
+    const playback = { state };
+    musicPlayback = playback;
+    music.play().catch(() => failMusic(playback));
+  }
+
+  function sync(state, retry = false) {
+    syncNarration(state, retry);
+    syncMusic(state, retry);
+  }
+
   function advance(state, seconds) {
     const walkthrough = state.walkthrough;
     const track = trackFor(state);
     if (!track || walkthrough.speed !== 1) return walkthrough.time + seconds * walkthrough.speed;
 
-    sync(state);
+    syncNarration(state);
     if (active) {
       const current = audio.ended ? track.duration : audio.currentTime;
       if (active.seekTo === null && !audio.seeking) {
@@ -146,12 +223,19 @@
 
   function toggle(state) {
     enabled = !enabled || failedTrack === trackFor(state);
-    try {
-      localStorage.setItem(preferenceKey, String(enabled));
-    } catch {
-      // The preference still applies for this page.
+    savePreference(narrationPreference, enabled);
+    syncNarration(state, true);
+    state.markDirty();
+  }
+
+  function toggleMusic(state) {
+    musicEnabled = !musicEnabled || musicFailed;
+    if (musicFailed) {
+      musicSource = null;
+      musicFailed = false;
     }
-    sync(state, true);
+    savePreference(musicPreference, musicEnabled);
+    syncMusic(state, true);
     state.markDirty();
   }
 
@@ -162,6 +246,14 @@
     return '';
   }
 
-  window.H3Narration = { advance, sync, toElapsed, toModel, toggle, status, get enabled() { return enabled; } };
-  window.addEventListener('pagehide', pause);
+  window.H3Narration = {
+    advance, sync, toElapsed, toModel, toggle, toggleMusic, status,
+    get enabled() { return enabled; },
+    get musicEnabled() { return musicEnabled; },
+    get musicFailed() { return musicFailed; },
+  };
+  window.addEventListener('pagehide', () => {
+    pause();
+    pauseMusic();
+  });
 })();
